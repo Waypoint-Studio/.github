@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  workflow_call:
+    outputs:
+      release-created:
+        description: true cuando el merge del PR de versión creó un release.
+        value: ${{ jobs.release.outputs.release-created }}
+      version:
+        description: Versión creada, sin la v inicial.
+        value: ${{ jobs.release.outputs.version }}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release-created: ${{ steps.please.outputs.release_created }}
+      version: ${{ steps.please.outputs.version }}
+    steps:
+      - id: please
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
